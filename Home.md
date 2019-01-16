@@ -81,7 +81,6 @@ find s g@((s0,Function f):ns) | s == s0   = f g
 find s g@((s0,Distribution [(sA,_)]):ns) | s == s0   = sA
                                    s         | otherwise = find s ns
 
-
 argmax (expected newcomb) "onebox" 
 
 -- end EDT
@@ -126,3 +125,17 @@ g :: Interval i => i -> i -> String
 g i j = toString (distance i j)
 
 ```
+
+@gusbicalho says:
+> we were running into trouble with `find`
+> I think we need to extend the type node to include the case where the node is set to a specific value.
+> And we need to change the Function constructor to return a Distribution. (Either that, or we need a new kind of Graph with no non-deterministic nodes)
+> ```Haskell
+> data Node = Exactly String
+>           | Distribution [(String,Float)]
+>           | Function (Graph -> [(String,Float)])
+> ```
+> Then, what we need is a fn `withNode label g f` that does the following, depending on what the node labeled `label` is:
+>   * if it is `Exactly v`, calls `f g v`
+>   * if it is a Distribution, calls `f (replace g label (Exactly v)) v` for each possibility, and merges the results into a distribution
+>   * if it is `Function h`, calls `withNode label (replace g label (Distribution (h g))) f
